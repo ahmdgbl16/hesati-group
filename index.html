@@ -444,7 +444,7 @@
         display: inline-flex; align-items: center; justify-content: center;
       }
       .b-students-panel .roster-grid { margin: 8px 0; }
-      .b-students-panel .roster-chip { width: 44px; height: 44px; min-height: 44px; }
+      .b-students-panel .roster-chip { min-height: 40px; width: auto; height: auto; }
       .b-roster-empty { color: var(--ink-soft); font-weight: 700; font-size: 0.9rem; line-height: 1.8; margin: 6px 0 10px; }
       .b-students-panel .btn-call { font-size: 0.98rem; padding: 11px 10px; }
       /* الإخفاء باللمس: تختفي كل العناصر العائمة فوق السبورة معًا — باستثناء
@@ -555,6 +555,13 @@
       .s-error.show { display: block; }
       .s-session-head { text-align: center; margin-bottom: 14px; }
       .s-state { font-size: 1.2rem; font-weight: 900; color: var(--brand); margin-top: 6px; }
+      .s-quality { margin: 7px auto 0; color: var(--ink-soft); font-size: .82rem; font-weight: 800; min-height: 1.4em; }
+      .s-quality.good { color: #166534; }
+      .s-quality.warn { color: var(--amber); }
+      .s-quality.bad { color: var(--danger); }
+      .audio-unlock { display: none; margin: 10px auto 0; border: 1px solid var(--brand); border-radius: 999px; background: var(--brand); color: #fff; padding: 9px 18px; font: inherit; font-weight: 900; cursor: pointer; box-shadow: 0 6px 16px var(--brand-glow); }
+      .audio-unlock.show { display: inline-flex; align-items: center; gap: 7px; }
+      .audio-unlock svg { width: 19px; height: 19px; }
       .s-timer { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: embed; min-height: 1.6em; }
       .s-controls { display: flex; justify-content: center; gap: 26px; align-items: flex-start; margin-top: 18px; }
       .s-no-board { background: var(--card); border: 1px dashed var(--line); border-radius: 16px; padding: 18px 14px; text-align: center; color: var(--ink-soft); font-weight: 700; line-height: 1.9; }
@@ -660,13 +667,37 @@
       /* قائمة طلاب الحصة عند المعلم: أرقام دائرية، صاحب الدور مميز */
       .roster-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
       .roster-chip {
-        width: 48px; height: 48px; min-height: 48px; border-radius: 50%;
+        min-height: 44px; min-width: 48px; border-radius: 999px;
         border: 2px solid var(--line); background: var(--card-2); color: var(--ink);
-        font-weight: 900; font-size: 1.05rem; cursor: pointer; font-family: inherit;
+        font-weight: 900; font-size: 0.92rem; cursor: pointer; font-family: inherit;
         display: inline-flex; align-items: center; justify-content: center;
-        font-variant-numeric: tabular-nums; touch-action: manipulation;
+        gap: 6px; padding: 8px 14px; touch-action: manipulation;
       }
-      .roster-chip.active { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 0 0 4px rgba(18,183,106,.22); }
+      .roster-chip .chip-num {
+        width: 26px; height: 26px; border-radius: 50%;
+        background: color-mix(in srgb, var(--brand) 18%, transparent);
+        color: var(--brand-dark); font-size: 0.82rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-variant-numeric: tabular-nums; flex: none;
+      }
+      .roster-chip .chip-name {
+        max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .roster-chip .device-state { display:inline-flex; align-items:center; gap:3px; font-size:.82rem; line-height:1; }
+      .roster-chip .device-state.mic-off { color:var(--danger); }
+      .roster-chip .device-state.speaker-off { color:#175cd3; }
+      .roster-chip .device-state svg { width:16px; height:16px; flex:none; }
+      .roster-chip.active {
+        background: var(--brand); border-color: var(--brand); color: #fff;
+        box-shadow: 0 0 0 4px rgba(18,183,106,.22);
+      }
+      .roster-chip.active .chip-num { background: rgba(255,255,255,.22); color: #fff; }
+      .name-input {
+        width: 100%; border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+        border-radius: 14px; padding: 12px 14px; font-size: 1.05rem; font-weight: 700;
+        text-align: center; margin-bottom: 12px; outline: none; font-family: inherit;
+      }
+      .name-input:focus { border-color: var(--brand); }
       .ctrl-btn:disabled { opacity: 0.38; cursor: not-allowed; }
       /* شارة رقم الطالب وحالة الدور عنده */
       .s-num-badge {
@@ -944,9 +975,89 @@
       @media (prefers-reduced-motion: reduce) {
         .s-blob, .s-mascot, .s-wave span, .s-session-head .num-badge, .s-status-pill .pulse { animation: none; }
       }
+    
+      /* ===== تخطيط مضغوط: كل المحتوى في صفحة واحدة ===== */
+      body:not(.student-mode) .wrap { padding-top: 8px; padding-bottom: 10px; }
+      body:not(.student-mode) .net-status { margin-bottom: 6px; padding: 5px 10px; font-size: .78rem; min-height: 0; }
+      body:not(.student-mode) .net-status button { padding: 3px 9px; font-size: .74rem; min-height: 0; }
+      body:not(.student-mode) .card { padding: 10px 10px; margin-bottom: 8px; border-radius: 16px; }
+      body:not(.student-mode) .card h2 { font-size: .98rem; margin: 0 0 6px; }
+      body:not(.student-mode) #sessionCard > .hint { display: none; }
+      body:not(.student-mode) .card .hint { font-size: .76rem; line-height: 1.5; margin: 0 0 8px; }
+      body:not(.student-mode) .sess-meta { margin: 0 0 6px; gap: 5px; }
+      body:not(.student-mode) .sess-meta .pill { padding: 2px 9px; font-size: .7rem; }
+      body:not(.student-mode) .my-code { padding: 7px 8px 6px; margin-bottom: 8px; border-radius: 14px; }
+      body:not(.student-mode) .my-code .code-num { font-size: clamp(1.3rem, 7vw, 1.8rem); }
+      body:not(.student-mode) .my-code .code-state { font-size: .72rem; margin-top: 0; }
+      body:not(.student-mode) #sessionCard .mode-row { margin: 0 0 4px; gap: 6px; }
+      body:not(.student-mode) #sessionCard .mode-chip { padding: 4px 12px; min-height: 30px; font-size: .78rem; }
+      body:not(.student-mode) #sessionCard > div[style*="font-weight:800"] { display: none; }
+      body:not(.student-mode) #linkModeHint { font-size: .7rem !important; margin: 0 0 6px !important; }
+      body:not(.student-mode) .ctrl-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 4px; }
+      body:not(.student-mode) .ctrl-tile { min-height: 54px; padding: 6px 3px; gap: 3px; border-radius: 12px; font-size: .68rem; line-height: 1.25; }
+      body:not(.student-mode) .ctrl-tile svg { width: 17px; height: 17px; }
+      body:not(.student-mode) #sessRoster { margin-top: 4px !important; padding-top: 8px !important; }
+
+      /* لوحة الكتابة: صف واحد */
+      .board-row { display: flex; gap: 6px; }
+      .board-row .btn { flex: 1; width: auto; margin: 0; padding: 9px 6px; font-size: .8rem; gap: 6px; border-radius: 12px; }
+      .board-row .btn svg { width: 16px; height: 16px; }
+
+      /* القوائم المنسدلة */
+      .acc-card { padding: 4px 8px !important; }
+      .acc { border-bottom: 1px solid var(--line); }
+      .acc:last-child { border-bottom: 0; }
+      .acc > summary {
+        list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+        padding: 9px 4px; font-weight: 800; font-size: .92rem; color: var(--ink);
+        -webkit-tap-highlight-color: transparent; user-select: none;
+      }
+      .acc > summary::-webkit-details-marker { display: none; }
+      .acc > summary svg { width: 17px; height: 17px; flex: none; color: var(--brand); }
+      .acc > summary .chev { margin-inline-start: auto; width: 16px; height: 16px; color: var(--ink-soft); transition: transform .2s ease; }
+      .acc[open] > summary .chev { transform: rotate(180deg); }
+      .acc-body { padding: 2px 2px 10px; }
+      .acc-body .row-btns { gap: 6px; }
+      .acc-body .btn { padding: 8px 4px; font-size: .74rem; gap: 4px; border-radius: 12px; }
+      .acc-body .btn svg { width: 15px; height: 15px; }
+      .acc-body .btn-call { padding: 10px; font-size: .95rem; }
+      .acc-body .dial-input { padding: 9px 10px; font-size: 1.05rem; margin-bottom: 8px; }
+      .acc-body .note { font-size: .72rem; margin-top: 8px; padding: 7px 9px; }
+      .acc-body .steps li { font-size: .8rem; }
+      body:not(.student-mode) footer { margin-top: 4px; font-size: .74rem; line-height: 1.5; }
+    
+      /* ضغط إضافي ليتسع كل شيء حتى مع قائمة الطلاب */
+      body:not(.student-mode) #sessionCard > h2,
+      body:not(.student-mode) #sessionCard .sess-meta,
+      body:not(.student-mode) #boardCard > h2 { display: none; }
+      body:not(.student-mode) #sessRoster p.hint { display: none; }
+      body:not(.student-mode) #sessRoster .b-info { font-size: .74rem; }
+      body:not(.student-mode) #sessRoster > div:first-child { margin-bottom: 4px !important; }
+      body:not(.student-mode) .roster-grid { margin: 4px 0; gap: 5px; }
+      .acc > summary { padding: 6px 4px; font-size: .88rem; min-height: 0; }
+      .acc-card { padding: 2px 8px !important; }
+
+      /* لوحة ألوان فاتحة ثابتة وواضحة على الهاتف والكمبيوتر */
+      :root {
+        --bg: #f4f8fc; --bg-2: #e6eef7; --card: #ffffff; --card-2: #eef3f8;
+        --ink: #0b2d4d; --ink-soft: #244b6b; --line: #c5d5e5;
+        --brand: #123f68; --brand-dark: #0b2a49; --brand-soft: #dceaf6;
+        --brand-glow: rgba(18, 63, 104, 0.24); --accent: #7f1d1d; --accent-soft: #f5dede;
+        --danger: #8b1e1e; --danger-dark: #5f1111; --amber: #5c3210; --amber-bg: #fbf0df;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #f4f8fc; --bg-2: #e6eef7; --card: #ffffff; --card-2: #eef3f8;
+          --ink: #0b2d4d; --ink-soft: #244b6b; --line: #c5d5e5;
+          --brand: #123f68; --brand-dark: #0b2a49; --brand-soft: #dceaf6;
+          --accent: #7f1d1d; --accent-soft: #f5dede; --danger: #8b1e1e;
+          --danger-dark: #5f1111; --amber: #5c3210; --amber-bg: #fbf0df; color-scheme: light;
+        }
+      }
     </style>
   </head>
-  <body class="is-locked">
+  <body>
     <script>
       /* وضع الطالب يُفعَّل بوجود #student في الرابط — نفس الملف ونفس المعرّفات */
       window.__TSL_STUDENT_MODE = /(^|#)student\b/.test(window.location.hash || "");
@@ -961,7 +1072,7 @@
         <div class="lock-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.6" fill="currentColor" stroke="none"/></svg>
         </div>
-        <h1 class="lock-title">اتصال صوتي</h1>
+        <h1 class="lock-title">اللهم صل على سيدنا محمد</h1>
         <p class="lock-hint" id="lockHint">التطبيق محمي برقم سري.<br />أدخل الرقم السري المكوّن من ٤ أرقام لفتحه.</p>
         <input class="pin-input" id="pinInput" type="tel" inputmode="numeric" autocomplete="off"
                placeholder="••••" aria-label="الرقم السري" maxlength="8" />
@@ -1019,7 +1130,7 @@
         <div class="ctrl-grid">
           <button type="button" class="ctrl-tile on" id="btnStartSession" aria-label="بدء الحصة">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>
-            بدء الحصة
+            <span>بدء الحصة</span>
           </button>
           <button type="button" class="ctrl-tile" id="btnCopySessionLink" disabled aria-label="نسخ الرابط">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
@@ -1031,7 +1142,7 @@
           </button>
           <button type="button" class="ctrl-tile" id="btnNextTurn" disabled aria-label="نقل الدور">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            دور المايك ▼
+            دور المايك
           </button>
           <button type="button" class="ctrl-tile" id="btnMicAll" aria-label="مايك الجميع">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
@@ -1057,25 +1168,28 @@
             <span class="b-info" id="turnState">المايك: —</span>
           </div>
           <div class="roster-grid" id="rosterGrid"></div>
-          <p class="hint" style="margin:10px 0 0">اضغط رقم الطالب لمنحه دور المايك (في وضع «بالدور»). السماع مفتوح للجميع طوال الحصة.</p>
+          <p class="hint" style="margin:10px 0 0">اضغط اسم الطالب لمنحه دور المايك. تظهر علامة حمراء عند غياب المايك وعلامة زرقاء عند غياب السماعة. من لا يملك أيًا منهما يدخل للمشاهدة فقط.</p>
         </div>
       </section>
 
       <!-- لوحة الكتابة — تحت بطاقة الحصة مباشرة -->
-      <section class="card">
+      <section class="card" id="boardCard">
         <h2>لوحة الكتابة على الملفات</h2>
-        <p class="hint">أدرج ملف PDF أو صورة واكتب وارسم عليها، وكبّر ومرّر بحرية — كتابتك تبقى ثابتة في موضعها على الملف تمامًا. يمكنك فتح اللوحة أثناء المكالمة أيضًا دون أن ينقطع الصوت.</p>
+        <div class="board-row">
         <button class="btn btn-board" id="btnOpenBoard" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          فتح اللوحة وإدراج ملف
+          إدراج ملف
         </button>
-        <button class="btn btn-board-alt" id="btnOpenBoardBlank" type="button">فتح لوحة فارغة للكتابة</button>
+        <button class="btn btn-board-alt" id="btnOpenBoardBlank" type="button">لوحة فارغة</button>
+        </div>
       </section>
 
-      <!-- كودي -->
-      <section class="card">
-        <h2>كودك الخاص</h2>
-        <p class="hint">أعطِ هذا الكود لمن تريد أن يتصل بك. افتح التطبيق واتركه مفتوحًا، وسيصلك اتصاله هنا مباشرة.</p>
+      <!-- قوائم منسدلة: كودك الخاص / اتصال بشخص / كيف يعمل -->
+      <section class="card acc-card" id="accCard">
+        <details class="acc" name="acc">
+          <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>كودك الخاص</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="acc-body">
+            <p class="hint">أعطِ هذا الكود لمن تريد أن يتصل بك. افتح التطبيق واتركه مفتوحًا، وسيصلك اتصاله هنا مباشرة.</p>
         <div class="my-code">
           <div class="code-num" id="myCode">------</div>
           <div class="code-state" id="myCodeState">جارٍ تجهيز كودك…</div>
@@ -1094,12 +1208,12 @@
             مشاركة الكود
           </button>
         </div>
-      </section>
-
-      <!-- الاتصال -->
-      <section class="card">
-        <h2>اتصال بشخص</h2>
-        <p class="hint">اكتب كود الطرف الآخر (٦ أرقام) واضغط اتصال. يجب أن يكون التطبيق مفتوحًا عنده في نفس اللحظة.</p>
+          </div>
+        </details>
+        <details class="acc" name="acc">
+          <summary><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.4 11.4 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg><span>اتصال بشخص</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="acc-body">
+            <p class="hint">اكتب كود الطرف الآخر (٦ أرقام) واضغط اتصال. يجب أن يكون التطبيق مفتوحًا عنده في نفس اللحظة.</p>
         <input class="dial-input" id="dialInput" type="tel" inputmode="numeric" autocomplete="off"
                placeholder="كود الطرف الآخر" aria-label="كود الطرف الآخر" maxlength="8" />
         <button class="btn btn-call" id="btnCall" type="button" disabled>
@@ -1107,16 +1221,18 @@
           اتصال
         </button>
         <div class="note">سيطلب المتصفح إذن الميكروفون عند أول مكالمة — اضغط «سماح» حتى يعمل الصوت. المكالمة صوتية فقط، ولا تُسجَّل.</div>
-      </section>
-
-      <!-- كيف يعمل -->
-      <section class="card">
-        <h2>كيف يعمل؟</h2>
-        <ol class="steps">
+          </div>
+        </details>
+        <details class="acc" name="acc">
+          <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7"/><path d="M12 17h.01"/></svg><span>كيف يعمل؟</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="acc-body">
+            <ol class="steps">
           <li><b>١</b><span>انسخ كودك وأرسله لصديقك بأي وسيلة (واتساب، رسالة…).</span></li>
           <li><b>٢</b><span>يفتح صديقك التطبيق، ويكتب كودك في خانة الاتصال، ويضغط «اتصال».</span></li>
           <li><b>٣</b><span>تصلك مكالمة واردة هنا — اقبلها وتحدثا. الصوت ينتقل مباشرة بين الجهازين دون وسيط.</span></li>
         </ol>
+          </div>
+        </details>
       </section>
 
       <footer>
@@ -1156,23 +1272,27 @@
         <section class="s-card" id="sLinkCard" style="display:none">
           <div class="s-status-pill"><span class="pulse"></span> رابط الحصة جاهز</div>
           <h2 style="margin:0 0 8px;font-size:1.15rem;font-weight:900;color:var(--ink)">دخول مباشر</h2>
-          <p class="hint">رمز الحصة وصل من الرابط تلقائيًا — اضغط دخول فقط.</p>
+          <p class="hint">اكتب اسمك أولًا ثم ادخل — سيظهر اسمك عند المعلم.</p>
+          <input class="name-input" id="sNameInputLink" type="text" maxlength="24" autocomplete="name"
+                 placeholder="اسمك" aria-label="اسم الطالب" />
           <div class="my-code">
             <div class="code-num" id="sLinkCode">------</div>
             <div class="code-state">رمز الحصة من الرابط</div>
           </div>
           <button class="btn btn-call" id="sBtnJoinLink" type="button" disabled>دخول الحصة الآن</button>
           <div class="s-error" id="sLinkError" role="alert"></div>
-          <div class="note">سيُطلب إذن الميكروفون — اضغط «سماح» حتى يسمعك المعلم.</div>
+          <div class="note">يمكنك الدخول حتى دون ميكروفون أو سماعة: بدون ميكروفون ستستمع فقط، وبدون سماعة ستشاهد الحصة فقط.</div>
         </section>
         <section class="s-card" id="sManualCard">
           <h2 style="margin:0 0 8px;font-size:1.15rem;font-weight:900;color:var(--ink)">دخول برقم الحصة</h2>
-          <p class="hint">اكتب رقم الحصة المكوّن من ٦ أرقام ثم اضغط دخول.</p>
+          <p class="hint">اكتب اسمك ورقم الحصة ثم اضغط دخول — يظهر اسمك عند المعلم.</p>
+          <input class="name-input" id="sNameInput" type="text" maxlength="24" autocomplete="name"
+                 placeholder="اسمك" aria-label="اسم الطالب" />
           <input class="dial-input" id="sCodeInput" type="tel" inputmode="numeric" autocomplete="off"
                  placeholder="رقم الحصة" aria-label="رقم الحصة" maxlength="8" />
           <button class="btn btn-call" id="sBtnJoin" type="button" disabled>دخول الحصة</button>
           <div class="s-error" id="sJoinError" role="alert"></div>
-          <div class="note">سيُطلب إذن الميكروفون — اضغط «سماح» حتى يسمعك المعلم.</div>
+          <div class="note">يمكنك الدخول حتى دون ميكروفون أو سماعة: بدون ميكروفون ستستمع فقط، وبدون سماعة ستشاهد الحصة فقط.</div>
         </section>
         <footer>
           <div class="name">إعداد المعلم: أحمد فتحي أبو جبل</div>
@@ -1192,6 +1312,11 @@
           <div class="s-wave idle" id="sWave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           <div><span class="s-num-badge" id="sMyNum" style="display:none">رقمك في الحصة: —</span></div>
           <div class="s-turn" id="sTurnState"></div>
+          <div class="s-quality" id="sQuality" role="status" aria-live="polite"></div>
+          <button class="audio-unlock" id="sBtnEnableAudio" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+            تشغيل الصوت
+          </button>
           <div class="s-timer" id="sTimer" style="font-variant-numeric:tabular-nums;font-weight:800;direction:ltr"></div>
         </div>
 
@@ -1418,7 +1543,13 @@
           if (lsEl) lsEl.style.display = "none";
           return;
         }
-        /* قفل المعلم وحده: الرقم الرباعي محفوظ بصمة SHA-256 فقط (لا نص صريح) */
+        /* تم إلغاء قفل التطبيق: يفتح المعلم والطالب مباشرة. */
+        window.__tslUnlocked = true;
+        window.__tslOnUnlock = function (fn) { fn(); };
+        document.body.classList.remove("is-locked");
+        var lockScreen = document.getElementById("lockScreen");
+        if (lockScreen) lockScreen.style.display = "none";
+        return;
         var PIN_LEN = 4;
         var PIN_LEN_HINDI = "٤";
         var PIN_HASH = "21945e7f31fb51b4fccc6947a26b2573b9bc4763ae10b6bd1b59afda8959aab3";
@@ -1731,6 +1862,32 @@
           return Object.keys(sessionStudents).map(function (k) { return +k; })
             .sort(function (a, b) { return a - b; });
         }
+        function studentDisplayName(n) {
+          var st = sessionStudents[n];
+          var name = st && st.name ? String(st.name).trim() : "";
+          return name || ("طالب " + toHindi(n));
+        }
+        function makeRosterChip(n) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "roster-chip" + (n === turnNum ? " active" : "");
+          var name = studentDisplayName(n);
+          var st = sessionStudents[n] || {};
+          var micOpen = st.hasMic !== false && (micMode === "all" || (micMode === "turn" && n === turnNum));
+          var micSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+          var speakerSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+          var xSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>';
+          var micIcon = st.hasMic === false
+            ? '<span class="device-state mic-off" title="لا يوجد مايك">' + micSvg + xSvg + '</span>'
+            : (micOpen ? '<span class="device-state" title="المايك مفتوح">' + micSvg + '</span>' : '<span class="device-state mic-off" title="المايك مغلق من المعلم">' + micSvg + '</span>');
+          var speakerIcon = st.hasSpeaker === false ? '<span class="device-state speaker-off" title="لا توجد سماعة">' + speakerSvg + xSvg + '</span>' : '<span class="device-state" title="السماعة متاحة">' + speakerSvg + '</span>';
+          b.innerHTML = '<span class="chip-num">' + toHindi(n) + '</span><span class="chip-name"></span>' + micIcon + speakerIcon;
+          b.querySelector(".chip-name").textContent = name;
+          b.setAttribute("aria-label", "منح المايك لـ " + name);
+          b.title = name;
+          b.addEventListener("click", function () { setTurn(n); });
+          return b;
+        }
         function sendToStudent(num, msg) {
           var st = sessionStudents[num];
           if (st && st.conn && st.conn.open) { try { st.conn.send(msg); } catch (e) {} }
@@ -1744,21 +1901,13 @@
           if (turnEl) {
             if (micMode === "all") turnEl.textContent = "مايك الجميع مفتوح";
             else if (micMode === "none") turnEl.textContent = "مايك جميع الطلاب مكتوم";
-            else if (turnNum != null) turnEl.textContent = "المايك الآن عند الطالب رقم " + toHindi(turnNum);
-            else turnEl.textContent = nums.length ? "المايك غير مُسند — اضغط رقمًا أو «دور المايك»" : "المايك: لا يوجد طلاب بعد";
+            else if (turnNum != null) turnEl.textContent = "المايك الآن عند: " + studentDisplayName(turnNum);
+            else turnEl.textContent = nums.length ? "المايك غير مُسند — اضغط اسم طالب أو «دور المايك»" : "المايك: لا يوجد طلاب بعد";
           }
           if (nextBtn) nextBtn.disabled = !nums.length || micMode !== "turn";
           if (grid) {
             grid.innerHTML = "";
-            nums.forEach(function (n) {
-              var b = document.createElement("button");
-              b.type = "button";
-              b.className = "roster-chip" + (n === turnNum ? " active" : "");
-              b.textContent = toHindi(n);
-              b.setAttribute("aria-label", "منح المايك للطالب رقم " + toHindi(n));
-              b.addEventListener("click", function () { setTurn(n); });
-              grid.appendChild(b);
-            });
+            nums.forEach(function (n) { grid.appendChild(makeRosterChip(n)); });
           }
           renderBoardRoster();
         }
@@ -1771,21 +1920,13 @@
           var nums = sortedStudentNums();
           var empty = $("bRosterEmpty"), nextB = $("bBtnNextTurn"), state = $("bTurnState");
           grid.innerHTML = "";
-          nums.forEach(function (n) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.className = "roster-chip" + (n === turnNum ? " active" : "");
-            b.textContent = toHindi(n);
-            b.setAttribute("aria-label", "منح الدور للطالب رقم " + toHindi(n));
-            b.addEventListener("click", function () { setTurn(n); });
-            grid.appendChild(b);
-          });
+          nums.forEach(function (n) { grid.appendChild(makeRosterChip(n)); });
           if (empty) empty.style.display = nums.length ? "none" : "block";
           if (nextB) nextB.disabled = !nums.length;
           if (state) {
             if (micMode === "all") state.textContent = "مايك الجميع مفتوح" + (toolsAllowed ? " — الأدوات مسموحة" : " — الأدوات ممنوعة");
             else if (micMode === "none") state.textContent = "المايك مكتوم" + (toolsAllowed ? " — الأدوات مسموحة" : " — الأدوات ممنوعة");
-            else if (turnNum != null) state.textContent = "المايك عند الطالب رقم " + toHindi(turnNum) + (toolsAllowed ? " — الأدوات مسموحة" : " — الأدوات ممنوعة");
+            else if (turnNum != null) state.textContent = "المايك عند: " + studentDisplayName(turnNum) + (toolsAllowed ? " — الأدوات مسموحة" : " — الأدوات ممنوعة");
             else state.textContent = nums.length ? "المايك غير مُسند — اختر رقمًا أو «التالي»" : "";
           }
           if (nextB) nextB.disabled = !nums.length || micMode !== "turn";
@@ -1894,6 +2035,9 @@
           }
           var nextBtn = $("btnNextTurn");
           if (nextBtn) nextBtn.disabled = !sortedStudentNums().length || micMode !== "turn";
+          /* الرابط الثابت قابل للنسخ قبل تشغيل الحصة أو اتصال PeerJS. */
+          if (btnCopySessionLink) btnCopySessionLink.disabled = linkMode !== "fixed" && !sessionCodeStr;
+          if (linkMode === "fixed" && !sessionCodeStr && sessCodeEl) sessCodeEl.textContent = toHindi(getFixedCode());
         }
         /* تنقّل دائري: التالي بترتيب الأرقام بين المتصلين حاليًا، وبعد الأخير الأول */
         function nextTurn() {
@@ -1948,7 +2092,12 @@
           });
           call.on("stream", function (remoteStream) {
             st.stream = remoteStream;
-            if (micMode === "all" || turnNum === num) routeTurnAudio();
+            /* تأكد أن صوت صاحب الدور/الجميع يُخلط ويُرسل لبقية الطلاب */
+            if (micMode === "all" || turnNum === num || micMode === "turn") {
+              routeTurnAudio();
+              setTimeout(routeTurnAudio, 500);
+              setTimeout(routeTurnAudio, 1500);
+            }
           });
           function detach() {
             if (st.call !== call) return;
@@ -1965,7 +2114,12 @@
         }
         function addSessionStudent(conn) {
           var num = ++nextStudentNum;
-          sessionStudents[num] = { num: num, peerId: conn.peer, conn: conn, call: null, stream: null };
+          var metaName = "";
+          try {
+            if (conn.metadata && conn.metadata.name) metaName = String(conn.metadata.name).trim();
+          } catch (e) {}
+          if (metaName.length > 24) metaName = metaName.slice(0, 24);
+          sessionStudents[num] = { num: num, peerId: conn.peer, conn: conn, call: null, stream: null, name: metaName || "", hasMic: true, hasSpeaker: true };
           studentPeerIndex[conn.peer] = num;
           sendToStudent(num, { type: "student-num", num: num });
           /* أول طالب ينضم يُمنح الدور تلقائيًا؛ من ينضم بعده يستلم السياسة الحالية */
@@ -1978,7 +2132,8 @@
           }
           var pc = pendingStudentCalls[conn.peer];
           if (pc) { delete pendingStudentCalls[conn.peer]; attachStudentCall(num, pc); }
-          toast("انضم طالب جديد إلى الحصة — رقمه " + toHindi(num) + " (المتصلون الآن: " + toHindi(sortedStudentNums().length) + ").", "ok");
+          var who = sessionStudents[num].name || ("طالب " + toHindi(num));
+          toast("انضم " + who + " إلى الحصة (المتصلون: " + toHindi(sortedStudentNums().length) + ").", "ok");
         }
         function removeSessionStudent(num) {
           var st = sessionStudents[num];
@@ -2031,6 +2186,16 @@
           conn.on("data", function (msg) {
             /* الكتابة حسب سياسة المعلم: إن مُنعت الأدوات تُرفض كل رسوم الطلاب؛
                وإن سُمحت تُقبل من أي طالب متصل (لم يعد مشروطًا بدور المايك) */
+            if (isSession && msg && msg.type === "student-hello") {
+              var hn = studentPeerIndex[conn.peer];
+              if (hn != null && sessionStudents[hn] && msg.name) {
+                sessionStudents[hn].name = String(msg.name).trim().slice(0, 24);
+                if (typeof msg.hasMic === "boolean") sessionStudents[hn].hasMic = msg.hasMic;
+                if (typeof msg.hasSpeaker === "boolean") sessionStudents[hn].hasSpeaker = msg.hasSpeaker;
+                renderRoster();
+              }
+              return;
+            }
             if (isSession && msg && (msg.type === "student-stroke" || msg.type === "student-undo" || msg.type === "student-clear")) {
               var wn = studentPeerIndex[conn.peer];
               if (wn == null || !toolsAllowed) return;
@@ -2386,10 +2551,14 @@
           return neu;
         }
         function setLinkMode(mode) {
-          if (sessionCodeStr) {
-            toast("أنهِ الحصة الحالية قبل تغيير نوع الرابط.", "err");
-            updatePolicyUI();
-            return;
+          if (sessionCodeStr || sessionPeer) {
+            if (sessionPeer && sessionPeer.open) {
+              toast("أنهِ الحصة الحالية قبل تغيير نوع الرابط.", "err");
+              updatePolicyUI();
+              return;
+            }
+            /* حصة لم تفتح فعليًا (عطل اتصال/محاولة معلّقة): أغلقها تلقائيًا */
+            endClassSession();
           }
           linkMode = mode === "fixed" ? "fixed" : "rotating";
           try { localStorage.setItem(LINK_MODE_KEY, linkMode); } catch (e) {}
@@ -2397,14 +2566,16 @@
           toast(linkMode === "fixed" ? "تم اختيار الرابط الثابت." : "تم اختيار الرابط المتغيّر.", "ok");
         }
         function setSessionUI(active, stateText) {
-          sessCodeEl.textContent = active && sessionCodeStr ? toHindi(sessionCodeStr) : "------";
+          var displayCode = sessionCodeStr || (linkMode === "fixed" ? getFixedCode() : null);
+          sessCodeEl.textContent = displayCode ? toHindi(displayCode) : "------";
           if (stateText) sessStateEl.textContent = stateText;
-          btnCopySessionLink.disabled = !active;
-          btnEndSession.disabled = !active;
-          btnStartSession.textContent = active ? "بدء حصة جديدة (برمز جديد)" : "بدء حصة جديدة";
+          /* الرابط الثابت يمكن نسخه قبل بدء الحصة؛ لكنه لا يعمل للطلاب حتى يبدأها المعلم. */
+          btnCopySessionLink.disabled = linkMode !== "fixed" && !active;
+          btnEndSession.disabled = !(active || sessionCodeStr || sessionPeer); /* يبقى الإنهاء متاحًا حتى أثناء التجهيز أو عند تعطل الاتصال */
+          (btnStartSession.querySelector("span") || btnStartSession).textContent = active ? "بدء حصة جديدة (برمز جديد)" : "بدء حصة جديدة";
           renderRoster();
         }
-        function startClassSession() {
+        function startClassSession(isRetry) {
           clearSessionStudents(); /* حصة جديدة: ترقيم ودور من الصفر */
           if (sessionPeer) { try { sessionPeer.destroy(); } catch (e) {} sessionPeer = null; }
           if (typeof Peer === "undefined") {
@@ -2417,7 +2588,7 @@
             if (sessionMicStream) toast("المايك جاهز للحصة الجماعية.", "ok");
           });
           sessionCodeStr = (linkMode === "fixed") ? getFixedCode() : genSessionCode();
-          sessionRetries = 0;
+          if (!isRetry) sessionRetries = 0;
           btnStartSession.disabled = true;
           setSessionUI(false, linkMode === "fixed" ? "جارٍ فتح الحصة بالرابط الثابت…" : "جارٍ بدء الحصة…");
           sessionPeer = new Peer(PREFIX + "s" + sessionCodeStr, {
@@ -2442,14 +2613,22 @@
               sessionRetries++;
               try { sessionPeer.destroy(); } catch (e) {}
               sessionPeer = null;
-              if (sessionRetries <= 3) { sessionCodeStr = null; startClassSession(); }
-              else {
+              var maxTry = (linkMode === "fixed") ? 6 : 3;
+              if (sessionRetries <= maxTry) {
+                /* الرابط الثابت: نفس الرمز ينتظر الخادم حتى يحرّره من الجلسة السابقة ثم نعيد المحاولة */
+                if (linkMode !== "fixed") sessionCodeStr = null;
+                setSessionUI(false, linkMode === "fixed" ? "جارٍ استعادة الرابط الثابت… (" + sessionRetries + ")" : "جارٍ بدء الحصة…");
+                var wait = (linkMode === "fixed") ? 2500 : 0;
+                setTimeout(function () { if (!sessionPeer && (linkMode !== "fixed" || sessionCodeStr)) startClassSession(true); }, wait);
+              } else {
                 btnStartSession.disabled = false;
                 sessionCodeStr = null;
                 setSessionUI(false, "تعذّر بدء الحصة — حاول مرة أخرى");
               }
             } else if (type === "network" || type === "server-error" || type === "socket-error" || type === "socket-closed") {
-              sessStateEl.textContent = "مشكلة في اتصال الحصة بالخادم — جرّب بدء حصة جديدة";
+              btnStartSession.disabled = false;
+              btnEndSession.disabled = false;
+              sessStateEl.textContent = "مشكلة في اتصال الحصة بالخادم — اضغط إنهاء الحصة ثم ابدأ من جديد";
             }
           });
         }
@@ -2479,7 +2658,7 @@
           }
           updatePolicyUI();
         }
-        btnStartSession.addEventListener("click", startClassSession);
+        btnStartSession.addEventListener("click", function () { startClassSession(false); });
         btnEndSession.addEventListener("click", endClassSession);
         var btnNextTurn = $("btnNextTurn");
         if (btnNextTurn) btnNextTurn.addEventListener("click", nextTurn);
@@ -2513,9 +2692,12 @@
           });
         }
         btnCopySessionLink.addEventListener("click", function () {
-          if (!sessionCodeStr) { toast("ابدأ الحصة أولًا ليتم إنشاء رابطها.", "err"); return; }
-          var link = location.href.split("#")[0] + "#student-" + sessionCodeStr;
-          copyText(link, "تم نسخ رابط الحصة — أرسله لطلابك ليدخلوا مباشرة دون كتابة الرمز.");
+          var code = sessionCodeStr || (linkMode === "fixed" ? getFixedCode() : null);
+          if (!code) { toast("ابدأ الحصة أولًا ليتم إنشاء رابطها.", "err"); return; }
+          var link = location.href.split("#")[0] + "#student-" + code;
+          copyText(link, linkMode === "fixed"
+            ? "تم نسخ الرابط الثابت. شغّل الحصة أولًا حتى يتمكن الطلاب من الدخول."
+            : "تم نسخ رابط الحصة — أرسله لطلابك ليدخلوا مباشرة دون كتابة الرمز.");
         });
 
         /* ---------- أزرار ---------- */
@@ -2759,9 +2941,12 @@
         }
         function clearPages() {
           docId++; /* ملف جديد = معرّف مستند جديد يعيد الطالب بناء رصّته عليه */
+          try { clearTimeout(stackTimer); } catch (e) {}
+          stackTimer = null;
           pages = []; world.innerHTML = ""; fileName = ""; fileNameEl.textContent = "";
           emptyEl.style.display = "flex"; lastEdited = 0;
           pageInfoEl.textContent = "لا يوجد ملف";
+          lastSentPage = -1;
         }
         function redrawPage(p) {
           var ctx = p.drawCtx, W = p.drawCanvas.width, H = p.drawCanvas.height;
@@ -2852,7 +3037,12 @@
            وعند انضمام طالب جديد، فيبني الطالب نفس رصة المعلم بالضبط */
         var stackTimer = null;
         function sendStack() {
-          if (!pages.length || !screen.classList.contains("show")) return;
+          if (!screen.classList.contains("show")) return;
+          var id = docId;
+          if (!pages.length) {
+            tslBroadcast({ type: "board-stack", docId: id, total: 0, dims: [], scene: null });
+            return;
+          }
           var id = docId;
           tslBroadcast({ type: "board-stack", docId: id, total: pages.length, scene: currentScene(),
             dims: pages.map(function (p) { return { w: p.content.width, h: p.content.height }; }) });
@@ -2881,26 +3071,56 @@
           tslBroadcast({ type: "board-open" });
           sendStack();
         });
-        /* كتابة الطالب: تُرسم على صفحة المعلم بلون بنفسجي مميز فيراها لحظيًا */
+        /* كتابة الطالب: على سبورة المعلم + بث لكل الطلاب الآخرين لحظيًا */
         document.addEventListener("tsl-student-data", function (e) {
           var msg = e.detail || {};
           if (msg.type === "student-need-stack") { sendStack(); return; }
           var i = (typeof msg.pageIndex === "number") ? msg.pageIndex : currentPageIndex();
           var pg = pages[i];
           if (!pg) return;
+          var fromNum = (typeof msg.fromNum === "number") ? msg.fromNum : null;
           if (msg.type === "student-stroke" && msg.stroke && msg.stroke.pts) {
-            pg.strokes.push({ color: msg.stroke.erase ? "#9333ea" : "#9333ea", thick: 3,
-              thickRatio: msg.stroke.thickRatio || thickToRatio(3), erase: !!msg.stroke.erase,
-              pts: msg.stroke.pts, student: true });
+            var strokeObj = {
+              color: "#9333ea",
+              thick: 3,
+              thickRatio: msg.stroke.thickRatio || thickToRatio(3),
+              erase: !!msg.stroke.erase,
+              pts: msg.stroke.pts,
+              student: true,
+              fromNum: fromNum
+            };
+            pg.strokes.push(strokeObj);
             redrawPage(pg);
+            /* يعيد المعلم بث الخط لكل الطلاب حتى يراه الجميع وليس المعلم فقط */
+            tslBroadcast({
+              type: "peer-stroke",
+              pageIndex: i,
+              fromNum: fromNum,
+              stroke: {
+                color: strokeObj.color,
+                thickRatio: strokeObj.thickRatio,
+                erase: strokeObj.erase,
+                pts: strokeObj.pts,
+                fromNum: fromNum
+              }
+            });
           } else if (msg.type === "student-clear") {
-            pg.strokes = pg.strokes.filter(function (st) { return !st.student; });
+            pg.strokes = pg.strokes.filter(function (st) {
+              if (!st.student) return true;
+              if (fromNum == null) return false;
+              return st.fromNum !== fromNum;
+            });
             redrawPage(pg);
+            tslBroadcast({ type: "peer-clear", pageIndex: i, fromNum: fromNum });
           } else if (msg.type === "student-undo") {
             for (var k = pg.strokes.length - 1; k >= 0; k--) {
-              if (pg.strokes[k].student) { pg.strokes.splice(k, 1); break; }
+              if (pg.strokes[k].student && (fromNum == null || pg.strokes[k].fromNum === fromNum)) {
+                pg.strokes.splice(k, 1);
+                break;
+              }
             }
             redrawPage(pg);
+            tslBroadcast({ type: "peer-undo", pageIndex: i, fromNum: fromNum });
           }
         });
 
@@ -3025,6 +3245,14 @@
         /* ---------- فتح / إغلاق ---------- */
         function openBoard() {
           if (document.body.classList.contains("is-locked")) return;
+          /* مايك المعلم يُبث لجميع طلاب الحصة أثناء عرض PDF أو صورة أو سبورة. */
+          if (sessionPeer && sessionPeer.open) {
+            ensureMixer().then(function () {
+              if (sessionMicStream) {
+                sessionMicStream.getAudioTracks().forEach(function (t) { t.enabled = true; });
+              }
+            });
+          }
           tslBroadcast({ type: "board-open" });
           chromeHidden = false;
           screen.classList.remove("chrome-hidden");
@@ -3039,11 +3267,17 @@
             redrawAllPages();
             if (pages.length) { if (wasFit) fitZoom(); else applyTransform(); }
           });
-          /* بعض المتصفحات تغيّر الحجم بعد الدخول لملء الشاشة مباشرة */
           setTimeout(function () { handleViewportChange("resize"); }, 180);
-          setTimeout(sendCurrentPage, 400);
+          /* بعد الإغلاق قد يكون الطالب صفّر العرض — أعد إرسال الرصة كاملة وليس صفحة واحدة */
+          if (pages.length) {
+            lastSentPage = -1;
+            setTimeout(function () { sendStack(); }, 250);
+            setTimeout(function () { sendStack(); }, 1200);
+          }
         }
         function closeBoard() {
+          try { clearTimeout(stackTimer); } catch (e) {}
+          stackTimer = null;
           tslBroadcast({ type: "board-close" });
           lastSentPage = -1;
           setTools(false);
@@ -3057,7 +3291,7 @@
           exitFullscreen();
         }
         $("btnOpenBoard").addEventListener("click", function () { openBoard(); fileInput.click(); });
-        $("btnOpenBoardBlank").addEventListener("click", function () { openBoard(); if (!pages.length) makeBlank(); });
+        $("btnOpenBoardBlank").addEventListener("click", function () { openBoard(); makeBlank(); });
         var inCallBtn = $("btnBoardInCall");
         if (inCallBtn) inCallBtn.addEventListener("click", openBoard);
         $("bBtnClose").addEventListener("click", closeBoard);
@@ -3075,7 +3309,11 @@
           g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
           fileName = "لوحة فارغة"; fileNameEl.textContent = fileName;
           addPage(c); fitZoom();
-          lastSentPage = -1; sendStack();
+          lastSentPage = -1;
+          /* إعلام الطلاب بمستند جديد ثم إرسال الرصة (مرتين لتفادي فقدان الرسالة) */
+          tslBroadcast({ type: "board-open" });
+          sendStack();
+          setTimeout(function () { sendStack(); }, 600);
           bToast("لوحة فارغة جاهزة — بدّل إلى وضع «كتابة» وابدأ.", "ok");
         }
 
@@ -3106,7 +3344,10 @@
             fileName = f.name; fileNameEl.textContent = fileName;
             addPage(c); fitZoom();
             loadingEl.classList.remove("show");
+            tslBroadcast({ type: "board-open" });
+            lastSentPage = -1;
             sendStack();
+            setTimeout(function () { sendStack(); }, 700);
             bToast("تم إدراج الصورة — بدّل إلى وضع «كتابة» للكتابة عليها.", "ok");
           };
           img.onerror = function () {
@@ -3155,7 +3396,10 @@
           }).then(function () {
             loadingEl.classList.remove("show");
             fitZoom();
-            lastSentPage = -1; sendStack();
+            lastSentPage = -1;
+            tslBroadcast({ type: "board-open" });
+            sendStack();
+            setTimeout(function () { sendStack(); }, 800);
             bToast("تم إدراج ملف PDF (" + toHindi(pages.length) + (pages.length === 1 ? " صفحة" : " صفحات") + ") — كتابة كل صفحة محفوظة أثناء تنقّلك بين الصفحات.", "ok", true);
           }).catch(function () {
             loadingEl.classList.remove("show");
@@ -3438,8 +3682,18 @@
             stateEl = $("sState"), timerEl = $("sTimer"),
             noBoardEl = $("sNoBoard"), boardWrap = $("sBoardWrap"), pageInfoEl = $("sPageInfo"),
             view = $("sView"), world = $("sWorld"),
-            remoteAudio = $("remoteAudio"), toastEl = $("toast");
+            remoteAudio = $("remoteAudio"), toastEl = $("toast"),
+            qualityEl = $("sQuality"), enableAudioBtn = $("sBtnEnableAudio");
         var linkBtn = $("sBtnJoinLink");
+        /* استرجاع اسم الطالب المحفوظ لملء الحقل تلقائيًا */
+        try {
+          var savedName = localStorage.getItem("hsty-student-name") || "";
+          if (savedName) {
+            ["sNameInput", "sNameInputLink"].forEach(function (id) {
+              var el = $(id); if (el) el.value = savedName;
+            });
+          }
+        } catch (e) {}
 
         /* رابط برمز: إظهار بطاقة التأكيد بالرمز المقروء وإخفاء الكتابة اليدوية */
         if (LINK_CODE) {
@@ -3470,14 +3724,15 @@
 
         /* ---------- حالة الاتصال ---------- */
         var peer = null, peerReady = false, myEphemeral = null;
-        var call = null, dataConn = null, localStream = null;
+        var call = null, dataConn = null, localStream = null, hasRealMic = false;
         var inCall = false, isMuted = false, speakerOn = false;
         var timerInt = null, callStartAt = 0, joinTimeout = null, joining = false, teacherCode = "";
         /* رقم الطالب في الحصة (يمنحه المعلم عند الانضمام) ورقم صاحب دور المايك الحالي */
         var myNum = null, activeTurnNum = null;
         var micMode = "turn"; /* turn | all | none — من سياسة المعلم */
         var toolsAllowed = true;
-        var callPlaced = false, callFallback = null;
+        var callPlaced = false, callFallback = null, qualityTimer = null;
+        var silentAudioContext = null, silentOscillator = null, silentStream = null;
 
         function genCode() {
           var c = "";
@@ -3488,6 +3743,20 @@
           netDot.className = "dot " + state;
           netText.textContent = text;
         }
+        window.addEventListener("offline", function () {
+          setNet("off", "انقطع الإنترنت — بانتظار عودة الشبكة");
+          updateQuality("الاتصال: غير متصل", "bad");
+        });
+        window.addEventListener("online", function () {
+          setNet("busy", "عادت الشبكة — جارٍ إعادة الاتصال…");
+          try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {}
+          if (call && call.peerConnection && call.peerConnection.restartIce) {
+            try { call.peerConnection.restartIce(); } catch (e) {}
+          }
+          setTimeout(function () {
+            if (peerReady) setNet("on", "تمت استعادة اتصال الخادم");
+          }, 1200);
+        });
         function createPeer() {
           if (typeof Peer === "undefined") { setNet("off", "تعذّر تحميل مكتبة الاتصال — تحقق من الإنترنت وأعد تحميل الصفحة"); return; }
           myEphemeral = genCode();
@@ -3557,6 +3826,92 @@
           if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) return "تم رفض إذن الميكروفون. فعّل الميكروفون من إعدادات المتصفح لهذا الموقع ثم حاول مرة أخرى.";
           if (err && (err.name === "NotFoundError" || err.name === "OverconstrainedError")) return "لم يتم العثور على ميكروفون في هذا الجهاز.";
           return "تعذّر الوصول إلى الميكروفون. تأكد من عدم استخدامه في تطبيق آخر وحاول مجددًا.";
+        }
+
+        /* مسار صوت صامت: يفتح قناة WebRTC للطالب بلا ميكروفون كي يستقبل صوت المعلم. */
+        function getSilentStream() {
+          if (silentStream && silentStream.getAudioTracks().some(function (t) { return t.readyState === "live"; })) return silentStream;
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            silentAudioContext = silentAudioContext || new AC();
+            var dest = silentAudioContext.createMediaStreamDestination();
+            var gain = silentAudioContext.createGain();
+            gain.gain.value = 0;
+            silentOscillator = silentAudioContext.createOscillator();
+            silentOscillator.frequency.value = 20;
+            silentOscillator.connect(gain);
+            gain.connect(dest);
+            silentOscillator.start();
+            silentStream = dest.stream;
+            return silentStream;
+          } catch (e) { return null; }
+        }
+        function stopSilentStream() {
+          if (silentOscillator) { try { silentOscillator.stop(); } catch (e) {} silentOscillator = null; }
+          if (silentStream) { try { silentStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} silentStream = null; }
+          if (silentAudioContext) { try { silentAudioContext.close(); } catch (e) {} silentAudioContext = null; }
+        }
+        function setAudioUnlock(show) {
+          if (enableAudioBtn) enableAudioBtn.classList.toggle("show", !!show);
+        }
+        function tryPlayRemoteAudio() {
+          if (!remoteAudio || !remoteAudio.srcObject) return Promise.resolve(false);
+          remoteAudio.muted = false;
+          remoteAudio.volume = 1;
+          try {
+            var p = remoteAudio.play();
+            if (p && p.then) return p.then(function () { setAudioUnlock(false); return true; }).catch(function () { setAudioUnlock(true); return false; });
+          } catch (e) {}
+          setAudioUnlock(true);
+          return Promise.resolve(false);
+        }
+        function updateQuality(text, kind) {
+          if (!qualityEl) return;
+          qualityEl.textContent = text || "";
+          qualityEl.className = "s-quality" + (kind ? " " + kind : "");
+        }
+        function stopQualityMonitor() {
+          if (qualityTimer) { clearInterval(qualityTimer); qualityTimer = null; }
+          updateQuality("");
+        }
+        function startQualityMonitor() {
+          stopQualityMonitor();
+          updateQuality("الاتصال: جارٍ القياس…");
+          qualityTimer = setInterval(function () {
+            if (!call || !call.peerConnection || !call.peerConnection.getStats) {
+              updateQuality(navigator.onLine === false ? "الاتصال: غير متصل" : "الاتصال: متصل — الصوت قيد الاختبار", navigator.onLine === false ? "bad" : "warn");
+              return;
+            }
+            call.peerConnection.getStats().then(function (stats) {
+              var rtt = null, lost = 0, received = 0;
+              stats.forEach(function (v) {
+                if (v.type === "candidate-pair" && (v.state === "succeeded" || v.nominated) && typeof v.currentRoundTripTime === "number") rtt = Math.round(v.currentRoundTripTime * 1000);
+                if (v.type === "inbound-rtp" && (v.kind === "audio" || v.mediaType === "audio")) { lost += v.packetsLost || 0; received += v.packetsReceived || 0; }
+              });
+              if (rtt == null) { updateQuality("الاتصال: متصل — التأخير غير متاح"); return; }
+              var loss = received ? Math.round((lost / (lost + received)) * 100) : 0;
+              var kind = rtt < 180 && loss < 3 ? "good" : (rtt < 450 && loss < 10 ? "warn" : "bad");
+              updateQuality("الاتصال: " + (kind === "good" ? "جيد" : kind === "warn" ? "متوسط" : "ضعيف") + " — التأخير " + toHindi(rtt) + " مللي ثانية، الفقد " + toHindi(loss) + "٪", kind);
+            }).catch(function () { updateQuality("الاتصال: تعذّر قياس الجودة", "warn"); });
+          }, 3000);
+        }
+        function upgradeLateMicrophone(stream) {
+          if (!stream || hasRealMic) return;
+          hasRealMic = true;
+          if (localStream && localStream !== silentStream) { try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+          stopSilentStream();
+          localStream = stream;
+          localStream.getAudioTracks().forEach(function (t) { t.enabled = canSpeak() && !isMuted; });
+          if (call && call.peerConnection && call.peerConnection.getSenders) {
+            var sender = call.peerConnection.getSenders().filter(function (x) { return x.track && x.track.kind === "audio"; })[0];
+            if (sender && sender.replaceTrack) { sender.replaceTrack(localStream.getAudioTracks()[0]).catch(function () {}); }
+          }
+          applyMicGate();
+          if (dataConn && dataConn.open) {
+            try { dataConn.send({ type: "student-hello", name: readStudentName(), hasMic: true, hasSpeaker: true }); } catch (e) {}
+          }
+          toast("تم تفعيل الميكروفون بعد السماح من المتصفح.", "ok");
         }
 
         function startTimer() {
@@ -3667,14 +4022,14 @@
         function applyMicGate() {
           var canTalk = canSpeak();
           if (localStream) {
-            localStream.getAudioTracks().forEach(function (t) { t.enabled = canTalk && !isMuted; });
+            localStream.getAudioTracks().forEach(function (t) { t.enabled = hasRealMic && canTalk && !isMuted; });
           }
           var btn = $("sBtnMute");
-          if (btn) btn.disabled = !canTalk;
-          var open = canTalk && !isMuted;
+          if (btn) btn.disabled = !canTalk || !localStream;
+          var open = hasRealMic && canTalk && !isMuted;
           $("sMicOnIcon").style.display = open ? "" : "none";
           $("sMicOffIcon").style.display = open ? "none" : "";
-          $("sMuteLabel").textContent = !canTalk ? "مغلق" : (isMuted ? "مكتوم" : "مايك");
+          $("sMuteLabel").textContent = !hasRealMic ? "لا يوجد مايك" : (!canTalk ? "مغلق" : (isMuted ? "مكتوم" : "مايك"));
           if (btn) btn.classList.toggle("active", canTalk && isMuted);
           updateTurnUI();
           applyWriteGate();
@@ -3690,9 +4045,9 @@
         /* المكالمة الصوتية تُبنى بعد وصول رقم الطالب من المعلم (أو بعد مهلة
            احتياطية) حتى يربطها المعلم برقمه من أول لحظة */
         function placeCall() {
-          if (callPlaced || !localStream || !teacherCode) return;
+          if (callPlaced || !teacherCode) return;
           callPlaced = true;
-          try { call = peer.call(SESSION_ID_PREFIX + teacherCode, localStream); } catch (e) { call = null; }
+          try { call = peer.call(SESSION_ID_PREFIX + teacherCode, localStream || undefined); } catch (e) { call = null; }
           if (!call) { endSession(false); showJoinError("تعذّر بدء الاتصال — حاول مرة أخرى."); return; }
           call.on("stream", function (remoteStream) {
             if (joinTimeout) { clearTimeout(joinTimeout); joinTimeout = null; }
@@ -3702,13 +4057,7 @@
               remoteAudio.srcObject = remoteStream;
               remoteAudio.muted = false;
               remoteAudio.volume = 1;
-              function tryPlay() {
-                try {
-                  remoteAudio.muted = false;
-                  var pr = remoteAudio.play();
-                  if (pr && pr.catch) pr.catch(function () {});
-                } catch (e) {}
-              }
+              function tryPlay() { tryPlayRemoteAudio(); }
               tryPlay();
               try {
                 var AC = window.AudioContext || window.webkitAudioContext;
@@ -3731,6 +4080,7 @@
             } catch (e) {}
             setState("متصل بالمعلم — الحصة جارية");
             setWaveActive(true);
+            startQualityMonitor();
             startTimer();
             applyMicGate();
           });
@@ -3755,8 +4105,10 @@
           stopTimer();
           if (call) { try { call.close(); } catch (e) {} call = null; }
           if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
-          if (localStream) { localStream.getTracks().forEach(function (t) { t.stop(); }); localStream = null; }
+          if (localStream && localStream !== silentStream) { localStream.getTracks().forEach(function (t) { t.stop(); }); }
+          localStream = null; hasRealMic = false; stopSilentStream();
           if (remoteAudio) remoteAudio.srcObject = null;
+          setAudioUnlock(false); stopQualityMonitor();
           inCall = false; isMuted = false; speakerOn = false;
           $("sBtnSpeaker").classList.remove("active");
           showMyNum();
@@ -3771,8 +4123,28 @@
         }
 
         /* ---------- دخول الحصة ---------- */
+        function readStudentName() {
+          var a = $("sNameInput"), b = $("sNameInputLink");
+          var n = "";
+          if (b && b.offsetParent !== null && b.value) n = b.value;
+          else if (a && a.value) n = a.value;
+          else if (b && b.value) n = b.value;
+          else if (a && a.value) n = a.value;
+          n = String(n || "").replace(/\s+/g, " ").trim();
+          if (n.length > 24) n = n.slice(0, 24);
+          return n;
+        }
         function joinSession(codeOverride) {
           clearJoinError();
+          var myName = readStudentName();
+          if (!myName || myName.length < 2) {
+            showJoinError("اكتب اسمك أولًا (حرفان على الأقل) حتى يظهر عند المعلم.");
+            var focusEl = ($("sNameInputLink") && $("sLinkCard") && $("sLinkCard").style.display !== "none")
+              ? $("sNameInputLink") : $("sNameInput");
+            if (focusEl) try { focusEl.focus(); } catch (e) {}
+            return;
+          }
+          try { localStorage.setItem("hsty-student-name", myName); } catch (e) {}
           var code = normalize(codeOverride != null ? codeOverride : codeInput.value);
           if (code.length !== 6) { showJoinError("اكتب رقم الحصة كاملًا: ٦ أرقام كما أرسله المعلم."); return; }
           if (!peer || peer.destroyed || !peerReady) { showJoinError("الاتصال بخادم الإشارة غير جاهز بعد — انتظر ثواني ثم حاول مجددًا."); return; }
@@ -3780,27 +4152,32 @@
           joining = true;
           btnJoin.disabled = true;
           if (linkBtn) linkBtn.disabled = true;
-          getMic().then(function (stream) {
-            localStream = stream;
+          /* تجهيز المسار الصامت داخل إيماءة المستخدم حتى لا يرفضه Safari لاحقًا. */
+          var preparedSilent = getSilentStream();
+          var joinFinished = false;
+          function continueJoin(stream) {
+            if (joinFinished) return;
+            joinFinished = true;
+            hasRealMic = !!stream;
+            if (stream) { stopSilentStream(); localStream = stream; }
+            else localStream = preparedSilent || getSilentStream();
             showSession();
-            setState("جارٍ الاتصال بالمعلم…");
-            /* المايك مغلق فعليًا من لحظة الدخول حتى يمنح المعلم هذا الطالب الدور */
+            setState(hasRealMic ? "جارٍ الاتصال بالمعلم…" : "دخلت للمشاهدة فقط — لا يوجد ميكروفون");
             applyMicGate();
-            /* اتصال البيانات أولًا — إلى معرّف الحصة: عند فتحه يمنح المعلم
-               الطالب رقمه، وعندها تُبنى المكالمة الصوتية (placeCall) */
             try {
-              dataConn = peer.connect(SESSION_ID_PREFIX + code, { reliable: true });
+              dataConn = peer.connect(SESSION_ID_PREFIX + code, {
+                reliable: true,
+                metadata: { name: myName, hasMic: hasRealMic }
+              });
               wireData(dataConn);
             } catch (e) { dataConn = null; }
-            /* مهلة احتياطية: إن تأخر وصول الرقم تُبنى المكالمة على أي حال */
             callFallback = setTimeout(placeCall, 6000);
-          }).catch(function (err) {
-            joining = false;
-            btnJoin.disabled = !peerReady;
-            if (linkBtn) linkBtn.disabled = !peerReady;
-            if (err && err.message === "no-gum") showJoinError("هذا المتصفح لا يدعم المكالمات الصوتية. جرّب متصفحًا حديثًا مثل كروم أو سفاري.");
-            else showJoinError(micErrorMsg(err));
-          });
+          }
+          /* المايك اختياري: لا ننتظر نافذة الإذن حتى يبدأ اتصال البيانات. */
+          getMic().then(function (stream) {
+            if (joinFinished) upgradeLateMicrophone(stream); else continueJoin(stream);
+          }).catch(function () { if (!joinFinished) continueJoin(null); });
+          setTimeout(function () { continueJoin(null); }, 1800);
         }
         btnJoin.addEventListener("click", function () { joinSession(); });
         if (linkBtn) linkBtn.addEventListener("click", function () { joinSession(LINK_CODE); });
@@ -3835,6 +4212,11 @@
             audio.setSinkId(target.deviceId).then(function () { btn.classList.add("active"); })
               .catch(function () { speakerOn = false; toast("تعذّر التبديل إلى مكبر الصوت في هذا المتصفح."); });
           }).catch(function () { speakerOn = false; });
+        });
+        if (enableAudioBtn) enableAudioBtn.addEventListener("click", function () {
+          tryPlayRemoteAudio().then(function (ok) {
+            if (!ok) toast("اضغط مرة أخرى أو ارفع مستوى صوت الجهاز.", "err");
+          });
         });
         $("sBtnEnd").addEventListener("click", function () { endSession("انتهت الحصة."); });
 
@@ -4100,11 +4482,20 @@
         }
         function onBoardStack(msg) {
           var dims = msg.dims || [];
-          if (msg.docId === stackDocId && dims.length === spages.length && spages.length) return;
-          buildStack(msg.docId, dims);
-          if (msg.scene && typeof msg.scene.cx === "number") {
-            teacherScene = { cx: msg.scene.cx, cy: msg.scene.cy, wFrac: msg.scene.wFrac, hFrac: msg.scene.hFrac };
+          if (!dims.length) {
+            /* رصة فارغة: أخفِ السبورة وامسح المرآة */
+            resetStack();
+            hideBoard();
+            return;
           }
+          var same = (msg.docId === stackDocId && dims.length === spages.length && spages.length);
+          if (!same) {
+            buildStack(msg.docId, dims);
+            if (msg.scene && typeof msg.scene.cx === "number") {
+              teacherScene = { cx: msg.scene.cx, cy: msg.scene.cy, wFrac: msg.scene.wFrac, hFrac: msg.scene.hFrac };
+            }
+          }
+          /* حتى لو نفس المستند: أعِد الإظهار بعد board-close */
           showBoard();
           if (fsActive) requestAnimationFrame(refreshView);
           else if (!fsSuppressed) enterFs();
@@ -4112,7 +4503,7 @@
         }
         function onBoardPage(msg) {
           var p = (msg.docId === stackDocId) ? spages[msg.pageIndex || 0] : null;
-          if (!p) { requestStack(); return; }
+          if (!p) { requestStack(true); return; }
           var img = new Image();
           img.onload = function () {
             p.img.src = msg.img;
@@ -4134,9 +4525,9 @@
           img.src = msg.img;
         }
         var lastStackReqAt = 0;
-        function requestStack() {
+        function requestStack(force) {
           var now = Date.now();
-          if (now - lastStackReqAt < 2000) return;
+          if (!force && now - lastStackReqAt < 2000) return;
           lastStackReqAt = now;
           sendToTeacher({ type: "student-need-stack" });
         }
@@ -4151,10 +4542,18 @@
           conn.on("data", function (msg) {
             if (!msg || !msg.type) return;
             if (msg.type === "student-num") {
-              /* المعلم منح هذا الطالب رقمه بترتيب الدخول: اعرضه وابنِ المكالمة */
               myNum = msg.num;
               showMyNum();
               applyMicGate();
+              /* تأكيد الاسم للمعلم (احتياطي إن لم تصل metadata الاتصال) */
+              try {
+                var nm = readStudentName();
+                if (nm && dataConn && dataConn.open) navigator.mediaDevices && navigator.mediaDevices.enumerateDevices ? navigator.mediaDevices.enumerateDevices().then(function (devs) {
+                  var hasSpeaker = devs.some(function (d) { return d.kind === "audiooutput"; });
+                  dataConn.send({ type: "student-hello", name: nm, hasMic: hasRealMic, hasSpeaker: hasSpeaker });
+                }).catch(function () { dataConn.send({ type: "student-hello", name: nm, hasMic: hasRealMic, hasSpeaker: true }); }) :
+                  dataConn.send({ type: "student-hello", name: nm, hasMic: hasRealMic, hasSpeaker: true });
+              } catch (e) {}
               if (callFallback) { clearTimeout(callFallback); callFallback = null; }
               placeCall();
             }
@@ -4178,12 +4577,46 @@
               teacherScene = { cx: msg.cx, cy: msg.cy, wFrac: msg.wFrac, hFrac: msg.hFrac };
               if (followTeacher && spages.length) applyTeacherScene();
             }
-            else if (msg.type === "board-open") { if (!spages.length) requestStack(); }
+            else if (msg.type === "board-open") {
+              if (spages.length) showBoard();
+              requestStack(true); /* اطلب الرصة دائمًا بعد الفتح/إعادة المشاركة */
+            }
             else if (msg.type === "board-close") hideBoard();
             else if (msg.type === "teacher-stroke" && msg.stroke) {
               var tp = spages[msg.pageIndex || 0];
               if (!tp) return;
               tp.teacher.push(msg.stroke);
+              redrawTeacher(msg.pageIndex || 0);
+            }
+            else if (msg.type === "peer-stroke" && msg.stroke) {
+              /* كتابة زميل: تظهر عند كل الطلاب (كاتب الخط يتجاهل نسخته لأنه يراها محليًا) */
+              if (typeof msg.fromNum === "number" && myNum != null && msg.fromNum === myNum) return;
+              var pp = spages[msg.pageIndex || 0];
+              if (!pp) return;
+              var ps = msg.stroke;
+              pp.teacher.push({
+                color: ps.color || "#9333ea",
+                thickRatio: ps.thickRatio,
+                erase: !!ps.erase,
+                pts: ps.pts,
+                fromNum: msg.fromNum
+              });
+              redrawTeacher(msg.pageIndex || 0);
+            }
+            else if (msg.type === "peer-undo") {
+              if (typeof msg.fromNum === "number" && myNum != null && msg.fromNum === myNum) return;
+              var pu = spages[msg.pageIndex || 0];
+              if (!pu) return;
+              for (var ui = pu.teacher.length - 1; ui >= 0; ui--) {
+                if (pu.teacher[ui].fromNum === msg.fromNum) { pu.teacher.splice(ui, 1); break; }
+              }
+              redrawTeacher(msg.pageIndex || 0);
+            }
+            else if (msg.type === "peer-clear") {
+              if (typeof msg.fromNum === "number" && myNum != null && msg.fromNum === myNum) return;
+              var pc = spages[msg.pageIndex || 0];
+              if (!pc) return;
+              pc.teacher = pc.teacher.filter(function (st) { return st.fromNum !== msg.fromNum; });
               redrawTeacher(msg.pageIndex || 0);
             }
             else if (msg.type === "board-clear") {
@@ -4427,5 +4860,9 @@
       })();
     </script>
 
-  </body>
+  <script>
+(function(){var d=document.querySelectorAll("#accCard details.acc");
+d.forEach(function(x){x.addEventListener("toggle",function(){if(x.open)d.forEach(function(y){if(y!==x)y.open=false;});});});})();
+</script>
+</body>
 </html>
