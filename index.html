@@ -24,6 +24,10 @@
         --brand-glow: rgba(11, 143, 102, 0.28);
         --accent: #1a9bb5;
         --accent-soft: #d9f2f7;
+        --sky-bg: #e0f2fe;
+        --sky-ink: #0369a1;
+        --sky-line: #7dd3fc;
+        --on-grad: linear-gradient(160deg, #0a6b2d 0%, #065f46 100%);
         --code-bg: linear-gradient(145deg, #0a2f24 0%, #0e3d30 55%, #124a3a 100%);
         --code-ink: #6ef0b8;
         --danger: #d92d20;
@@ -50,6 +54,10 @@
           --brand-glow: rgba(45, 212, 160, 0.22);
           --accent: #3ec4d9;
           --accent-soft: #153038;
+          --sky-bg: #0b2a3f;
+          --sky-ink: #7dd3fc;
+          --sky-line: #155e75;
+          --on-grad: linear-gradient(160deg, #0a6b2d 0%, #065f46 100%);
           --code-bg: linear-gradient(145deg, #061a14 0%, #0a2820 55%, #0e342a 100%);
           --code-ink: #7dfrc8;
           --code-ink: #7dffc8;
@@ -246,14 +254,14 @@
       .call-controls { margin-top: auto; width: 100%; max-width: 420px; }
       .ctrl-row { display: flex; justify-content: center; gap: 18px; margin-bottom: 18px; }
       .ctrl-btn {
-        width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line);
-        background: var(--card); color: var(--ink); cursor: pointer;
+        width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--sky-line);
+        background: var(--sky-bg); color: var(--sky-ink); cursor: pointer;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
         box-shadow: var(--shadow);
       }
       .ctrl-btn svg { width: 26px; height: 26px; }
       .ctrl-btn span { font-size: 0.62rem; font-weight: 800; }
-      .ctrl-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+      .ctrl-btn.active { background: var(--on-grad); border-color: transparent; color: #fff; }
       .big-row { display: flex; justify-content: center; gap: 34px; align-items: center; }
       .round-btn {
         width: 74px; height: 74px; border-radius: 50%; border: none; cursor: pointer;
@@ -339,14 +347,14 @@
       .b-bar .b-title { font-weight: 900; font-size: 1rem; margin-inline-end: 2px; }
       .b-bar .b-file { color: var(--ink-soft); font-size: 0.82rem; font-weight: 700; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .b-btn {
-        border: 1px solid var(--line); background: var(--card-2); color: var(--ink);
+        border: 1px solid var(--sky-line); background: var(--sky-bg); color: var(--sky-ink);
         border-radius: 10px; padding: 8px 12px; font-weight: 800; font-size: 0.88rem;
         cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         min-height: 44px; min-width: 44px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       }
       .b-btn:focus-visible, .b-float:focus-visible, .swatch:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
       .b-btn svg { width: 18px; height: 18px; flex: none; }
-      .b-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+      .b-btn.active { background: var(--on-grad); border-color: transparent; color: #fff; }
       .b-btn:disabled { opacity: 0.4; cursor: not-allowed; }
       .b-btn.danger { color: var(--danger); }
       .b-close { background: var(--danger); border-color: var(--danger); color: #fff; margin-inline-start: auto; }
@@ -688,7 +696,7 @@
       .roster-chip .device-state.speaker-off { color:#175cd3; }
       .roster-chip .device-state svg { width:16px; height:16px; flex:none; }
       .roster-chip.active {
-        background: var(--brand); border-color: var(--brand); color: #fff;
+        background: var(--on-grad); border-color: transparent; color: #fff;
         box-shadow: 0 0 0 4px rgba(18,183,106,.22);
       }
       .roster-chip.active .chip-num { background: rgba(255,255,255,.22); color: #fff; }
@@ -740,9 +748,9 @@
         .ctrl-grid { grid-template-columns: repeat(4, 1fr); }
       }
       .ctrl-tile {
-        border: 1px solid var(--line);
-        background: var(--card-2);
-        color: var(--ink);
+        border: 1px solid var(--sky-line);
+        background: var(--sky-bg);
+        color: var(--sky-ink);
         border-radius: 16px;
         padding: 12px 8px;
         min-height: 76px;
@@ -768,7 +776,7 @@
         border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
       }
       .ctrl-tile.on {
-        background: linear-gradient(160deg, var(--brand) 0%, var(--brand-dark) 100%);
+        background: var(--on-grad);
         border-color: transparent;
         color: #fff;
         box-shadow: 0 8px 20px var(--brand-glow);
@@ -784,9 +792,9 @@
         display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px;
       }
       .mode-chip {
-        border: 1px solid var(--line);
-        background: var(--card-2);
-        color: var(--ink);
+        border: 1px solid var(--sky-line);
+        background: var(--sky-bg);
+        color: var(--sky-ink);
         border-radius: 999px;
         padding: 8px 14px;
         font-weight: 800;
@@ -796,9 +804,9 @@
         min-height: 40px;
       }
       .mode-chip.on {
-        background: var(--brand-soft);
-        border-color: var(--brand);
-        color: var(--brand-dark);
+        background: var(--on-grad);
+        border-color: transparent;
+        color: #fff;
       }
       @media (prefers-color-scheme: dark) {
         .mode-chip.on { color: var(--code-ink); }
@@ -958,9 +966,9 @@
       }
       .s-ctrl-round {
         width: 72px; height: 72px; border-radius: 50%;
-        border: 1px solid var(--line);
-        background: var(--card);
-        color: var(--ink);
+        border: 1px solid var(--sky-line);
+        background: var(--sky-bg);
+        color: var(--sky-ink);
         box-shadow: var(--shadow);
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
         cursor: pointer; font-family: inherit; font-weight: 800; font-size: 0.68rem;
@@ -969,7 +977,7 @@
       .s-ctrl-round svg { width: 26px; height: 26px; }
       .s-ctrl-round:active { transform: scale(0.95); }
       .s-ctrl-round.active {
-        background: linear-gradient(160deg, var(--brand), var(--brand-dark));
+        background: var(--on-grad);
         color: #fff; border-color: transparent;
       }
       .s-ctrl-round.danger {
