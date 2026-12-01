@@ -883,6 +883,21 @@
         background: linear-gradient(120deg, var(--ink) 20%, var(--brand) 80%);
         -webkit-background-clip: text; background-clip: text; color: transparent;
       }
+      .s-hero-sub {
+        font-size: clamp(1.25rem, 5vw, 1.55rem); font-weight: 800; color: #0a2a6b;
+        margin: 0 0 6px; position: relative; z-index: 1; line-height: 1.6;
+      }
+      @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+        .student-app footer .dua-shine {
+          font-weight: 800;
+          background: linear-gradient(100deg, #0a2a6b 25%, #8a6410 42%, #ffd94d 50%, #8a6410 58%, #0a2a6b 75%);
+          background-size: 220% 100%;
+          -webkit-background-clip: text; background-clip: text;
+          -webkit-text-fill-color: transparent; color: transparent;
+          animation: duaShine 3.2s linear infinite;
+        }
+      }
+      @keyframes duaShine { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
       .s-hero p {
         margin: 0; color: var(--ink-soft); font-weight: 700; font-size: 0.95rem;
         position: relative; z-index: 1; line-height: 1.7;
@@ -1269,7 +1284,8 @@ function a0_0x2589(){var _0x57b590=['mtG0oeDXuhzsBG','yM9KEq','otCYmdbOEhvQz3i',
               <path d="M19 12c1.2.8 2 2.2 2 4 0 1-.4 2-1 2"/>
             </svg>
           </div>
-          <h1>مرحبًا بك في الحصة</h1>
+          <h1>بسم الله نبدأ</h1>
+          <div class="s-hero-sub">مرحبًا بطالب العلم</div>
           <p>ادخل برابط المعلم أو برقم الحصة، واستعد للاستماع والكتابة مع صفك.</p>
         </div>
         <div class="net-status" style="justify-content:center;margin-bottom:10px">
@@ -1303,7 +1319,7 @@ function a0_0x2589(){var _0x57b590=['mtG0oeDXuhzsBG','yM9KEq','otCYmdbOEhvQz3i',
         </section>
         <footer>
           <div class="name">إعداد المعلم: أحمد فتحي أبو جبل</div>
-          <div>رحم الله والديه وغفر لهما وأسكنهما فسيح جناته</div>
+          <div class="dua-shine">رحم الله والديه وغفر لهما وأسكنهما فسيح جناته</div>
         </footer>
       </div>
 
